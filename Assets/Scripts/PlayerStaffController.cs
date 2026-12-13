@@ -5,8 +5,15 @@ public class PlayerStaffController : MonoBehaviour
 {
     InputAction _attack;
 
-    [SerializeField] float _fireRate = 4f; // shots per second
-    float _nextFireTime;                   // earliest time for the next shot
+    [SerializeField] Projectile _projectile;  // projectile prefab
+    [SerializeField] AudioClip _shootSound;
+    [SerializeField] Transform _tip;          // where projectiles appear
+    [SerializeField] float _fireRate = 4f;    // shots per second
+    [SerializeField] float _spreadFireRate = 1f; // second attack is slower
+    [SerializeField] float _spreadAngle = 15f;   // degrees between projectiles
+    float _nextFireTime;
+    float _nextSpreadTime;
+    Vector2 _lookDirection;
 
     void Awake()
     {
@@ -19,31 +26,60 @@ public class PlayerStaffController : MonoBehaviour
         if (Time.timeScale == 0f)
             return;
 
+        SetLookDirection();
         RotateStaff();
 
-        // Cooldown timer: shoot only when enough time has passed
+        // Left button: single shot
         if (_attack.IsPressed() && Time.time >= _nextFireTime)
         {
             _nextFireTime = Time.time + 1f / _fireRate;
             Shoot();
         }
+
+        // Right button: spread shot (Assignment 4)
+        if (Mouse.current.rightButton.isPressed && Time.time >= _nextSpreadTime)
+        {
+            _nextSpreadTime = Time.time + 1f / _spreadFireRate;
+            ShootSpread();
+        }
     }
 
-    // Turns the staff towards the mouse cursor
+    // Direction from the staff to the mouse cursor
+    void SetLookDirection()
+    {
+        Vector2 mousePosition = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        _lookDirection = (mousePosition - (Vector2)transform.position).normalized;
+    }
+
     void RotateStaff()
     {
-        // Screen position of the mouse -> position in the game world
-        Vector2 mousePosition = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-        // Direction from the staff to the cursor
-        Vector2 lookDirection = (mousePosition - (Vector2)transform.position).normalized;
-
-        // Direction -> angle in degrees
-        float angle = Mathf.Atan2(lookDirection.y, lookDirection.x) * Mathf.Rad2Deg;
+        float angle = Mathf.Atan2(_lookDirection.y, _lookDirection.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.AngleAxis(angle, Vector3.forward);
     }
 
     void Shoot()
     {
-        Debug.Log("BANG!"); // real projectiles come in Part 2
+        PlayShootSound();
+        SpawnProjectile(_lookDirection);
+    }
+
+    // Three projectiles: left, middle and right
+    void ShootSpread()
+    {
+        PlayShootSound();
+        SpawnProjectile(Quaternion.Euler(0f, 0f, _spreadAngle) * _lookDirection);
+        SpawnProjectile(_lookDirection);
+        SpawnProjectile(Quaternion.Euler(0f, 0f, -_spreadAngle) * _lookDirection);
+    }
+
+    void SpawnProjectile(Vector2 direction)
+    {
+        Projectile newProjectile = Instantiate(_projectile, _tip.position, Quaternion.identity);
+        newProjectile.InitializeProjectile(direction);
+    }
+
+    void PlayShootSound()
+    {
+        AudioManager.Instance.PlayAudio(_shootSound, SoundType.SFX, 0.4f, false);
     }
 }
