@@ -4,7 +4,7 @@ using UnityEngine.Tilemaps;
 
 public class EnemySpawner : MonoBehaviour
 {
-    [SerializeField] Enemy _enemyPrefab;
+    [SerializeField] List<Enemy> _enemyPrefabs;                          // all enemy types
     [SerializeField] float _spawnCooldown = 1f;                          // seconds between enemies
     [SerializeField] float _spawnCooldownReductionMultiplier = 0.99f;    // must be between 0 and 1
     [SerializeField] Tilemap _groundTiles;
@@ -46,7 +46,13 @@ public class EnemySpawner : MonoBehaviour
 
     void SpawnEnemyToRandomLocation()
     {
-        Instantiate(_enemyPrefab, GetRandomPosition(), Quaternion.identity);
+        Instantiate(GetRandomEnemy(), GetRandomPosition(), Quaternion.identity);
+    }
+
+    // pick one enemy type from the list
+    Enemy GetRandomEnemy()
+    {
+        return _enemyPrefabs[Random.Range(0, _enemyPrefabs.Count)];
     }
 
     Vector3 GetRandomPosition()
