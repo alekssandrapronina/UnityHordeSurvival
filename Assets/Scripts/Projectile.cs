@@ -3,39 +3,55 @@ using UnityEngine;
 public class Projectile : MonoBehaviour
 {
     [SerializeField] float _travelSpeed = 10f;
-    [SerializeField] float _damage = 1f;      // used later for enemies
+    [SerializeField] float _damage = 1f;
     [SerializeField] Rigidbody2D _rb;
     [SerializeField] ParticleSystem _hitParticles;
+    [SerializeField] AudioClip _enemyHitSound;
 
-    // Called by the staff right after the projectile is created
     public void InitializeProjectile(Vector2 direction)
     {
         Launch(direction);
     }
 
-    // Runs when the trigger collider touches another collider
+    void Launch(Vector2 direction)
+    {
+        _rb.linearVelocity = direction.normalized * _travelSpeed;
+    }
+
     void OnTriggerEnter2D(Collider2D collision)
     {
+        // hit an enemy: hurt it, then disappear
+        if (collision.gameObject.CompareTag("Enemy"))
+        {
+            DealDamage(collision.gameObject);
+            DestroyProjectile();
+        }
+
+        // hit a wall: just disappear
         if (collision.gameObject.CompareTag("Terrain"))
         {
             DestroyProjectile();
         }
     }
 
-    // Velocity is set once, the projectile keeps flying
-    void Launch(Vector2 direction)
+    void DealDamage(GameObject target)
     {
-        _rb.linearVelocity = direction.normalized * _travelSpeed;
+        // only objects with health can be damaged
+        if (target.TryGetComponent(out EntityHealth entityHealth))
+        {
+            entityHealth.LoseHealth(_damage);
+            AudioManager.Instance.PlayAudio(_enemyHitSound, SoundType.SFX, 1.0f, false);
+        }
     }
 
     void DestroyProjectile()
     {
-        // Explosion effect (we will add the prefab later)
         if (_hitParticles != null)
         {
             ParticleSystem hitParticles = Instantiate(_hitParticles, transform.position, Quaternion.identity);
             Destroy(hitParticles.gameObject, 1f);
         }
+
         Destroy(gameObject);
     }
 }

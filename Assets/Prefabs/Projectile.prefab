@@ -290,3 +290,4 @@ MonoBehaviour:
   _damage: 1
   _rb: {fileID: 7850179746231641690}
   _hitParticles: {fileID: 1265402051417227274, guid: 49e83ab6e6c144f2da500c2ade244d7e, type: 3}
+  _enemyHitSound: {fileID: 8300000, guid: e18a09a2f93db450696f316a0c9c4d0d, type: 3}
