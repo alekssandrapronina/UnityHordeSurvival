@@ -4,12 +4,14 @@ public class MainMenuManager : MonoBehaviour
 {
     [SerializeField] CanvasGroup _mainMenuButtonsCG;
     [SerializeField] CanvasGroup _quitConfirmationCG;
+    [SerializeField] CanvasGroup _settingsMenuCG;
     CanvasGroup _mainMenuCG; // the whole menu
 
     void Awake()
     {
         _mainMenuCG = GetComponent<CanvasGroup>();
         OpenMainMenu(); // show the menu when the game starts
+        CloseSettingsMenu(); // settings are hidden at the start
     }
 
     public void OpenMainMenu()  { CanvasGroupSetState(_mainMenuCG, true); }
@@ -19,6 +21,18 @@ public class MainMenuManager : MonoBehaviour
     {
         CloseMainMenu();
         GameManager.Instance.StartGame();
+    }
+
+    public void OpenSettingsMenu()
+    {
+        CanvasGroupSetState(_mainMenuButtonsCG, false);
+        CanvasGroupSetState(_settingsMenuCG, true);
+    }
+
+    public void CloseSettingsMenu()
+    {
+        CanvasGroupSetState(_settingsMenuCG, false);
+        CanvasGroupSetState(_mainMenuButtonsCG, true);
     }
 
     public void OpenQuitConfirmation()
